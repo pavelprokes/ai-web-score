@@ -88,4 +88,11 @@ export const CHANGELOG: ChangelogEntry[] = [
     title: "Answers dated when the assistant gave them, not when they were saved",
     why: "Async answers (ChatGPT, Gemini, AI Mode via DataForSEO) now carry DataForSEO's capture time. The 2,805 ChatGPT answers of 19–24 Nov, all saved on the 24th, were moved back to their days and the scores from 19 Nov on were recomputed, so those days now include ChatGPT and the 24th no longer holds them all.",
   },
+  {
+    key: "2026-12-22-ai-referrals-utm",
+    at: "2026-12-22",
+    kind: "METHODOLOGY",
+    title: "Assistant reach counts ChatGPT visits marked only by utm_source",
+    why: "Reach weights read AI referral visitors from the domain's Umami traffic site. ChatGPT usually strips the referrer and marks the click with utm_source=chatgpt.com, so it was counted from the referrer alone: 2 instead of 46 visitors over 90 days on vzdelanibudoucnosti.cz. Only domains with an Umami traffic site are affected; their ChatGPT weight rises and the combined score leans more on ChatGPT from this day.",
+  },
 ];
