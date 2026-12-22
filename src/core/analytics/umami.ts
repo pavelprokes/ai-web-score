@@ -125,8 +125,7 @@ export async function fetchAiReferrals(trafficWebsiteId: string, days = 90): Pro
   if (!base || !token) return {};
   const endAt = Date.now();
   const startAt = endAt - days * 86_400_000;
-  const out: Record<string, number> = {};
-  for (const [provider, source] of Object.entries(AI_SOURCES)) {
+  const readVisitors = async (source: { referrers: string[]; utmSources: string[] }): Promise<number> => {
     const params = aiSourceParams(source);
     params.set("startAt", String(startAt));
     params.set("endAt", String(endAt));
@@ -134,12 +133,21 @@ export async function fetchAiReferrals(trafficWebsiteId: string, days = 90): Pro
       headers: { Authorization: `Bearer ${token}`, "x-umami-api-key": token, Accept: "application/json" },
       signal: deadlineSignal(UMAMI_TIMEOUT_MS),
     });
-    // One failed provider would skew the shares of the rest, so the whole reading is dropped.
-    if (!res.ok) return {};
+    if (!res.ok) throw new Error(`Umami ${res.status}`);
     const body = (await res.json()) as { visitors?: number | { value?: number } };
-    const visitors = typeof body.visitors === "object" ? Number(body.visitors?.value ?? 0) : Number(body.visitors ?? 0);
-    if (visitors > 0) out[provider] = visitors;
+    return typeof body.visitors === "object" ? Number(body.visitors?.value ?? 0) : Number(body.visitors ?? 0);
+  };
+  let counts: number[];
+  try {
+    counts = await Promise.all(Object.values(AI_SOURCES).map(readVisitors));
+  } catch {
+    // One failed provider would skew the shares of the rest, so the whole reading is dropped.
+    return {};
   }
+  const out: Record<string, number> = {};
+  Object.keys(AI_SOURCES).forEach((provider, i) => {
+    if (counts[i]! > 0) out[provider] = counts[i]!;
+  });
   return out;
 }
 

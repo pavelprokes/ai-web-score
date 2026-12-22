@@ -57,6 +57,13 @@ describe("fetchAiReferrals", () => {
     expect(await fetchAiReferrals("site-1")).toEqual({});
   });
 
+  it("drops the whole reading when a request times out instead of failing the caller", async () => {
+    fetchMock.mockResolvedValue(reply({ visitors: 46 }));
+    fetchMock.mockRejectedValueOnce(new DOMException("The operation was aborted.", "TimeoutError"));
+
+    expect(await fetchAiReferrals("site-1")).toEqual({});
+  });
+
   it("does nothing without Umami credentials", async () => {
     delete process.env.UMAMI_API_TOKEN;
 
